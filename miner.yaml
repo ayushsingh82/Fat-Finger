@@ -1,0 +1,28 @@
+# Track 2 provider: SKU_IN_STOCK over public Shopify storefront JSON.
+# base_url must be the PUBLIC deployed URL of this app before registering (replace below).
+version: "1"
+kind: miner
+id: 0            # replace with an unused number (check /api/miners)
+slug: shopify-public-stock-hunter
+name: Shopify Public Stock (Hunter)
+base_url: https://REPLACE-WITH-DEPLOYED-URL
+endpoints:
+  - path: /stock
+    external_path: /api/miner/sku-in-stock
+    method: GET
+    description: In-stock check for a Shopify store variant sku/id or product handle, read from the store's public /products.json.
+    intents: [SKU_IN_STOCK_GENERAL]
+    params:
+      query:
+        required:
+          - name: sku
+            type: string
+            intents: ["*"]
+            description: Variant SKU, numeric variant id, or product handle.
+          - name: retailer
+            type: string
+            intents: ["*"]
+            description: Store domain, e.g. example-store.myshopify.com.
+semantics:
+  supported_intents:
+    - SKU_IN_STOCK_GENERAL
