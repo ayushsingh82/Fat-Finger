@@ -29,7 +29,9 @@ export async function listMiners(intent: string): Promise<Miner[]> {
   const j = (await r.json()) as { miners?: Array<Record<string, unknown>> };
   const ranks = await fetchRanks(intent);
   const prefer = process.env.MINER_PREFER ? new RegExp(process.env.MINER_PREFER, 'i') : null;
-  const all = (j.miners ?? []).filter((m) => m.compatible !== false).map((m) => ({
+  // Miners the node says have "no declared field" for our params get a 503 no_compatible_miner; drop them.
+  const usable = (m: Record<string, unknown>) => m.compatible !== false && !/no declared field/i.test(String(m.compatibility_reason ?? ''));
+  const all = (j.miners ?? []).filter(usable).map((m) => ({
     id: String(m.id), name: String(m.name ?? m.slug ?? m.id), costUsd: Number(m.cost_per_call ?? 0) || 0,
     rank: ranks.get(String(m.id))?.rank, score: ranks.get(String(m.id))?.score,
   }));
