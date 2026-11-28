@@ -13,6 +13,10 @@ export type VerifyOpts = {
 
 export class SpendCap extends Error {}
 
+// Some miners (Shelf Truth) want a domain, not a store name.
+const DOMAINS: Record<string, string> = { target: 'target.com', walmart: 'walmart.com', tesco: 'tesco.com', carrefour: 'carrefour.com', aldi: 'aldi.com', lidl: 'lidl.com', costco: 'costco.com', kroger: 'kroger.com', amazon: 'amazon.com' };
+const storeKey = (s: string) => DOMAINS[s.trim().toLowerCase().split(/[\s,(-]/)[0]] ?? s;
+
 export async function verify(c: Candidate, o: VerifyOpts): Promise<{ decision: Decision; ledger: LedgerEntry[] }> {
   const minersFor = o.minersFor ?? listMiners;
   const ledger: LedgerEntry[] = [];
@@ -38,7 +42,7 @@ export async function verify(c: Candidate, o: VerifyOpts): Promise<{ decision: D
 
   const store = c.store ?? 'unknown';
   const priceAnswers = await run(PRICE_INTENT, { product: c.productCode, store }, 'price');
-  const stockAnswers = await run(STOCK_INTENT, { sku: c.productCode, retailer: store }, 'in_stock');
+  const stockAnswers = await run(STOCK_INTENT, { sku: c.productCode, retailer: storeKey(store) }, 'in_stock');
   const verification: Verification = {
     candidateId: c.id, priceAnswers, stockAnswers,
     price: priceQuorum(priceAnswers, o.tolBps), stock: stockTally(stockAnswers),
