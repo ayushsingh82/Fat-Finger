@@ -3,7 +3,7 @@ export type Miner = { id: string; name: string; costUsd: number; rank?: number; 
 /** One crowd-sourced shelf price (Open Prices). */
 export type PriceRecord = {
   id: number; productCode: string; productName?: string; price: number; currency: string;
-  date: string; store?: string; storeId?: number;
+  date: string; store?: string; storeId?: number; country?: string;
 };
 
 export type Candidate = {

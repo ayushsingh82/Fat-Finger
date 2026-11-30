@@ -67,3 +67,23 @@ test('verify end-to-end in mock mode, with spend cap', async () => {
   assert.equal(ledger.length, 6);
   await assert.rejects(verify(cand, { k: 3, tolBps: 100, maxSpendUsd: 0.025, minersFor: miners }), /cap/);
 });
+
+import { diffWatch, marketReport } from '../lib/catalog.ts';
+
+test('marketReport groups per country and currency and finds the spread', () => {
+  const r = (id: number, price: number, country: string, currency: string, store: string): PriceRecord => ({ id, productCode: '123', price, currency, date: `2026-11-${10 + id}`, store, country });
+  const rep = marketReport([r(1, 4, 'US', 'USD', 'A'), r(2, 5, 'US', 'USD', 'B'), r(3, 6, 'US', 'USD', 'A'), r(4, 3, 'FR', 'EUR', 'C'), r(5, 0, 'FR', 'EUR', 'C')]);
+  assert.equal(rep.markets.length, 2);
+  const us = rep.markets.find((m) => m.country === 'US')!;
+  assert.equal(us.n, 3); assert.equal(us.stores, 2); assert.equal(us.median, 5);
+  assert.equal(us.spreadPct, 50); assert.equal(us.cheapestStore, 'A'); assert.equal(us.latest, '2026-11-13');
+  assert.equal(rep.markets.find((m) => m.country === 'FR')!.n, 1);   // the zero price is dropped
+});
+
+test('diffWatch reports appeared, resolved and changed flags', () => {
+  const c = (code: string, price: number): Candidate => ({ ...cand, id: `c${code}`, productCode: code, listedPrice: price });
+  const d = diffWatch([c('1', 4), c('2', 4)], [c('2', 3), c('3', 4)]);
+  assert.deepEqual(d.appeared.map((x) => x.productCode), ['3']);
+  assert.deepEqual(d.resolved.map((x) => x.productCode), ['1']);
+  assert.deepEqual(d.changed.map((x) => [x.from, x.to]), [[4, 3]]);
+});

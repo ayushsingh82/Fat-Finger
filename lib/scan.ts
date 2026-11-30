@@ -22,6 +22,7 @@ export async function fetchHistory(productCode: string, size = 50): Promise<Pric
 const toRecord = (x: any): PriceRecord => ({
   id: x.id, productCode: String(x.product_code), productName: x.product?.product_name ?? undefined,
   price: x.price, currency: x.currency, date: x.date, store: x.location?.osm_name ?? undefined, storeId: x.location_id ?? undefined,
+  country: x.location?.osm_address_country_code ?? undefined,
 });
 
 export type ScanOpts = { minHistory?: number; minDiscountPct?: number; maxDiscountPct?: number };
