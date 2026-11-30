@@ -20,9 +20,18 @@ export default function Feed() {
   const [err, setErr] = useState<string | null>(null);
 
   const scan = useCallback(async () => {
-    setErr(null); setCands(null);
+    setErr(null);
+    // 1) Candidates found earlier are already saved: show them straight away.
+    const saved = await fetch("/api/candidates", { cache: "no-store" }).then((r) => r.json()).catch(() => null) as { candidates?: Candidate[] } | null;
+    const byId = new Map((saved?.candidates ?? []).map((c) => [c.id, c]));
+    const cached = [...byId.values()].slice(-12).reverse();
+    if (cached.length) setCands(cached);
+    // 2) Look for new ones in the background and put them first.
     const r = await post<{ candidates: Candidate[] }>("/api/scan", { size: 100, minDiscountPct: 15, maxCandidates: 12 });
-    if (!r.ok) { setErr(r.data.error ?? "scan failed"); setCands([]); } else setCands(r.data.candidates);
+    if (!r.ok) { if (!cached.length) { setErr(r.data.error ?? "scan failed"); setCands([]); } return; }
+    const fresh = r.data.candidates;
+    const freshIds = new Set(fresh.map((c) => c.id));
+    setCands([...fresh, ...cached.filter((c) => !freshIds.has(c.id))].slice(0, 12));
   }, []);
   useEffect(() => { void scan(); }, [scan]);
 
@@ -46,7 +55,19 @@ export default function Feed() {
     };
   };
 
-  if (cands === null) return <main className="feed"><div className="feed-empty"><p>Scanning shelf prices…</p></div></main>;
+  if (cands === null) return (
+    <main className="feed" aria-busy="true"><section className="reel">
+      <header className="reel-top"><Link href="/" style={{ display: "flex", alignItems: "center", gap: 8 }}><Mark size={20} />Fat-Finger</Link><span /><span>Sepolia testnet</span></header>
+      <div className="reel-mid">
+        <div className="sk" style={{ width: 150, height: 22 }} />
+        <div className="sk" style={{ width: 360, height: 48, maxWidth: "80%" }} />
+        <div className="sk" style={{ width: 200, height: 16 }} />
+        <div className="sk" style={{ width: 220, height: 44, marginTop: 8 }} />
+        <p className="reel-meta" style={{ marginTop: 12 }}>Looking for typo-like prices…</p>
+      </div>
+      <footer className="reel-foot"><div className="sk" style={{ width: 240, height: 44 }} /></footer>
+    </section></main>
+  );
   if (cands.length === 0) return (
     <main className="feed"><div className="feed-empty"><div>
       <p>{err ?? "No price looks like a typo right now. Anomalies are rare."}</p>

@@ -224,3 +224,8 @@ th { font-family: var(--mono); font-size: 11px; color: var(--blue); border-botto
 .dx summary { cursor: pointer; font: 600 13px var(--sans); color: var(--blue); }
 .dx-prev { margin-top: 10px; display: grid; gap: 6px; font-size: 13px; color: var(--mute); }
 .dx-prev div { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* feed loading skeleton */
+@keyframes sk { 0%, 100% { opacity: .35; } 50% { opacity: .7; } }
+.sk { background: rgb(255 255 255 / 14%); animation: sk 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

@@ -47,17 +47,19 @@ export function detect(fresh: PriceRecord, history: PriceRecord[], o: ScanOpts =
   };
 }
 
+const CONCURRENCY = 12;   // polite but fast: history lookups run in parallel batches
+
 export async function scan(o: ScanOpts & { size?: number; maxCandidates?: number } = {}): Promise<{ scanned: number; candidates: Candidate[] }> {
   const fresh = await fetchRecentPrices(o.size ?? 100);
+  const max = o.maxCandidates ?? 10;
+  const seen = new Set<string>();
+  const unique = fresh.filter((f) => (seen.has(f.productCode) ? false : (seen.add(f.productCode), true)));
   const out: Candidate[] = [];
-  const done = new Set<string>();
-  for (const f of fresh) {
-    if (out.length >= (o.maxCandidates ?? 10)) break;
-    if (done.has(f.productCode)) continue;
-    done.add(f.productCode);
-    const hist = await fetchHistory(f.productCode);
-    const c = detect(f, hist, o);
-    if (c) out.push(c);
+  for (let i = 0; i < unique.length && out.length < max; i += CONCURRENCY) {
+    const batch = await Promise.all(unique.slice(i, i + CONCURRENCY).map(async (f) => {
+      try { return detect(f, await fetchHistory(f.productCode), o); } catch { return null; }   // one failed lookup must not sink the scan
+    }));
+    for (const c of batch) if (c && out.length < max) out.push(c);
   }
   return { scanned: fresh.length, candidates: out };
 }
