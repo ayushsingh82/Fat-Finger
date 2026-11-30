@@ -1,0 +1,42 @@
+[
+  {
+    "ts": "2026-11-28T08:01:52.790Z",
+    "candidateId": "c369846",
+    "minerId": "1900999010",
+    "intent": "LIVE_SHELF_PRICE_GENERAL",
+    "costUsd": 0.01,
+    "receiptHash": "0xe084b1a09384550a875cbbb9a61cb3549ed0691d251db70ea455c800dc26d2dc"
+  },
+  {
+    "ts": "2026-11-28T08:01:58.167Z",
+    "candidateId": "c369846",
+    "minerId": "7310991",
+    "intent": "LIVE_SHELF_PRICE_GENERAL",
+    "costUsd": 0.01,
+    "receiptHash": "0x57c41f6fd79a1af388fd4b520f35a16ba722ade1bbd7b589a5b59fdb929bf850"
+  },
+  {
+    "ts": "2026-11-28T08:02:27.198Z",
+    "candidateId": "c369846",
+    "minerId": "1900999010",
+    "intent": "LIVE_SHELF_PRICE_GENERAL",
+    "costUsd": 0.01,
+    "receiptHash": "0x640c87d57ced2c1fffa611060f096a1a19d392bcf616c800400d22fa75353c8d"
+  },
+  {
+    "ts": "2026-11-28T08:03:02.602Z",
+    "candidateId": "c369846",
+    "minerId": "1900999010",
+    "intent": "LIVE_SHELF_PRICE_GENERAL",
+    "costUsd": 0.01,
+    "receiptHash": "0x1dc95e5cf269d97457eba248c214611dc35288fa342313b4604b9f1bf3acef0f"
+  },
+  {
+    "ts": "2026-11-28T08:03:07.796Z",
+    "candidateId": "c369846",
+    "minerId": "7310991",
+    "intent": "LIVE_SHELF_PRICE_GENERAL",
+    "costUsd": 0.01,
+    "receiptHash": "0x5f588c7ef28d386e8312cb624a9654b602727482d77c459b75e794d768655ba7"
+  }
+]

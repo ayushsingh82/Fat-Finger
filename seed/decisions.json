@@ -1,0 +1,359 @@
+[
+  {
+    "candidateId": "c369846",
+    "verdict": "NEEDS_REVIEW",
+    "reasons": [
+      "only 0 valid price answers (need 2)"
+    ],
+    "verification": {
+      "candidateId": "c369846",
+      "priceAnswers": [
+        {
+          "minerId": "91005",
+          "minerName": "Open Prices By Id B",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 6212,
+          "error": "HTTP 400: {\"message\":\"Insufficient escrow balance: you have $0.000000 effective, this call costs $0.010000. Deposit more via /engine/escrow/deposit.\",\"error\":\"Bad Request\",\"statusCode\":400}"
+        },
+        {
+          "minerId": "92010",
+          "minerName": "Open ER-API USD",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 4542,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"message\":\"no request built for a miner serving LIVE_SHELF_PRICE_GENERAL carries the resolved input\"}"
+        },
+        {
+          "minerId": "92002",
+          "minerName": "Open Food Facts Product 2",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 6202,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"message\":\"no request built for a miner serving LIVE_SHELF_PRICE_GENERAL carries the resolved input\"}"
+        }
+      ],
+      "stockAnswers": [
+        {
+          "minerId": "100001",
+          "minerName": "OFF Product Stock Meta",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3424,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"message\":\"no request built for a miner serving SKU_IN_STOCK_GENERAL carries the resolved input\"}"
+        },
+        {
+          "minerId": "100002",
+          "minerName": "OFF Product Stock 2",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 4110,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"message\":\"no request built for a miner serving SKU_IN_STOCK_GENERAL carries the resolved input\"}"
+        },
+        {
+          "minerId": "100003",
+          "minerName": "OFF Coke SKU",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3982,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"message\":\"no request built for a miner serving SKU_IN_STOCK_GENERAL carries the resolved input\"}"
+        }
+      ],
+      "price": {
+        "asked": 3,
+        "valid": 0,
+        "agreeing": 0
+      },
+      "stock": {
+        "asked": 3,
+        "valid": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "totalCostUsd": 0
+    },
+    "decidedAt": "2026-11-28T07:58:05.610Z"
+  },
+  {
+    "candidateId": "c369846",
+    "verdict": "NEEDS_REVIEW",
+    "reasons": [
+      "only 0 valid price answers (need 2)"
+    ],
+    "verification": {
+      "candidateId": "c369846",
+      "priceAnswers": [
+        {
+          "minerId": "92010",
+          "minerName": "Open ER-API USD",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 9738,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"message\":\"no request built for a miner serving LIVE_SHELF_PRICE_GENERAL carries the resolved input\"}"
+        },
+        {
+          "minerId": "91005",
+          "minerName": "Open Prices By Id B",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 5396,
+          "error": "HTTP 500: {\"error\":\"upstream call failed: circuit opened due to repeated failures\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"miner_id\":\"91005\",\"message\":\"upstream call failed: circuit opened due to repeated failures"
+        },
+        {
+          "minerId": "92002",
+          "minerName": "Open Food Facts Product 2",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 4755,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"message\":\"no request built for a miner serving LIVE_SHELF_PRICE_GENERAL carries the resolved input\"}"
+        }
+      ],
+      "stockAnswers": [
+        {
+          "minerId": "100001",
+          "minerName": "OFF Product Stock Meta",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 4913,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"message\":\"no request built for a miner serving SKU_IN_STOCK_GENERAL carries the resolved input\"}"
+        },
+        {
+          "minerId": "100002",
+          "minerName": "OFF Product Stock 2",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 4428,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"message\":\"no request built for a miner serving SKU_IN_STOCK_GENERAL carries the resolved input\"}"
+        },
+        {
+          "minerId": "100003",
+          "minerName": "OFF Coke SKU",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 4085,
+          "error": "HTTP 503: {\"error\":\"no_compatible_miner\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"message\":\"no request built for a miner serving SKU_IN_STOCK_GENERAL carries the resolved input\"}"
+        }
+      ],
+      "price": {
+        "asked": 3,
+        "valid": 0,
+        "agreeing": 0
+      },
+      "stock": {
+        "asked": 3,
+        "valid": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "totalCostUsd": 0
+    },
+    "decidedAt": "2026-11-28T08:00:59.207Z"
+  },
+  {
+    "candidateId": "c369846",
+    "verdict": "NEEDS_REVIEW",
+    "reasons": [
+      "price confirmed but no miner confirmed stock"
+    ],
+    "verification": {
+      "candidateId": "c369846",
+      "priceAnswers": [
+        {
+          "minerId": "1900999010",
+          "minerName": "MetricWire Live Shelf Price",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": true,
+          "costUsd": 0.01,
+          "receiptHash": "0xe084b1a09384550a875cbbb9a61cb3549ed0691d251db70ea455c800dc26d2dc",
+          "durationMs": 10409,
+          "price": 5.19
+        },
+        {
+          "minerId": "7310991",
+          "minerName": "MetricWire Source-Linked Shelf Observations",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": true,
+          "costUsd": 0.01,
+          "receiptHash": "0x57c41f6fd79a1af388fd4b520f35a16ba722ade1bbd7b589a5b59fdb929bf850",
+          "durationMs": 5375,
+          "price": 5.19
+        },
+        {
+          "minerId": "7310457",
+          "minerName": "Shelf Truth (store-verified price, stock and return policy)",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 2577,
+          "error": "HTTP 500: {\"error\":\"miner error 422: cannot locate the store \\\"Target\\\": give its domain (e.g. thepihut.com) or a product URL\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"miner_id\":\"7310457\",\"message\":\"miner error 422"
+        }
+      ],
+      "stockAnswers": [
+        {
+          "minerId": "7310457",
+          "minerName": "Shelf Truth (store-verified price, stock and return policy)",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3018,
+          "error": "HTTP 500: {\"error\":\"miner error 422: cannot locate the store \\\"Target\\\": give its domain (e.g. thepihut.com) or a product URL\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"miner_id\":\"7310457\",\"message\":\"miner error 422: ca"
+        }
+      ],
+      "price": {
+        "asked": 3,
+        "valid": 2,
+        "agreeing": 2,
+        "agreedValue": 5.19
+      },
+      "stock": {
+        "asked": 1,
+        "valid": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "totalCostUsd": 0.02
+    },
+    "decidedAt": "2026-11-28T08:02:07.102Z"
+  },
+  {
+    "candidateId": "c369846",
+    "verdict": "NEEDS_REVIEW",
+    "reasons": [
+      "only 0 valid price answers (need 2)"
+    ],
+    "verification": {
+      "candidateId": "c369846",
+      "priceAnswers": [
+        {
+          "minerId": "1900999010",
+          "minerName": "MetricWire Live Shelf Price",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": true,
+          "costUsd": 0.01,
+          "receiptHash": "0x640c87d57ced2c1fffa611060f096a1a19d392bcf616c800400d22fa75353c8d",
+          "durationMs": 5636
+        },
+        {
+          "minerId": "7310991",
+          "minerName": "MetricWire Source-Linked Shelf Observations",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3866,
+          "error": "HTTP 500: {\"error\":\"miner error unavailable [no_matching_record]: No verified shelf price is available for this exact request (no_matching_record). Open Prices contains dated contributed observations; no other "
+        },
+        {
+          "minerId": "7310457",
+          "minerName": "Shelf Truth (store-verified price, stock and return policy)",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3172,
+          "error": "HTTP 500: {\"error\":\"miner error 422: no product matching \\\"0076840100477\\\" found at target.com\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"miner_id\":\"7310457\",\"message\":\"miner error 422: no product matching \\\"0076840"
+        }
+      ],
+      "stockAnswers": [
+        {
+          "minerId": "7310457",
+          "minerName": "Shelf Truth (store-verified price, stock and return policy)",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3275,
+          "error": "HTTP 500: {\"error\":\"miner error 422: no product matching \\\"0076840100477\\\" found at target.com\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"miner_id\":\"7310457\",\"message\":\"miner error 422: no product matching \\\"00768401004"
+        }
+      ],
+      "price": {
+        "asked": 3,
+        "valid": 0,
+        "agreeing": 0
+      },
+      "stock": {
+        "asked": 1,
+        "valid": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "totalCostUsd": 0.01
+    },
+    "decidedAt": "2026-11-28T08:02:39.971Z"
+  },
+  {
+    "candidateId": "c369846",
+    "verdict": "NEEDS_REVIEW",
+    "reasons": [
+      "price confirmed but no miner confirmed stock"
+    ],
+    "verification": {
+      "candidateId": "c369846",
+      "priceAnswers": [
+        {
+          "minerId": "1900999010",
+          "minerName": "MetricWire Live Shelf Price",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": true,
+          "costUsd": 0.01,
+          "receiptHash": "0x1dc95e5cf269d97457eba248c214611dc35288fa342313b4604b9f1bf3acef0f",
+          "durationMs": 6286,
+          "price": 5.19
+        },
+        {
+          "minerId": "7310991",
+          "minerName": "MetricWire Source-Linked Shelf Observations",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": true,
+          "costUsd": 0.01,
+          "receiptHash": "0x5f588c7ef28d386e8312cb624a9654b602727482d77c459b75e794d768655ba7",
+          "durationMs": 5189,
+          "price": 5.19
+        },
+        {
+          "minerId": "7310457",
+          "minerName": "Shelf Truth (store-verified price, stock and return policy)",
+          "intent": "LIVE_SHELF_PRICE_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3632,
+          "error": "HTTP 500: {\"error\":\"miner error 422: cannot locate the store \\\"Target\\\": give its domain (e.g. thepihut.com) or a product URL\",\"intent\":\"LIVE_SHELF_PRICE_GENERAL\",\"miner_id\":\"7310457\",\"message\":\"miner error 422"
+        }
+      ],
+      "stockAnswers": [
+        {
+          "minerId": "7310457",
+          "minerName": "Shelf Truth (store-verified price, stock and return policy)",
+          "intent": "SKU_IN_STOCK_GENERAL",
+          "ok": false,
+          "costUsd": 0,
+          "durationMs": 3458,
+          "error": "HTTP 500: {\"error\":\"miner error 422: no product matching \\\"0076840100477\\\" found at target.com\",\"intent\":\"SKU_IN_STOCK_GENERAL\",\"miner_id\":\"7310457\",\"message\":\"miner error 422: no product matching \\\"00768401004"
+        }
+      ],
+      "price": {
+        "asked": 3,
+        "valid": 2,
+        "agreeing": 2,
+        "agreedValue": 5.19
+      },
+      "stock": {
+        "asked": 1,
+        "valid": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "totalCostUsd": 0.02
+    },
+    "decidedAt": "2026-11-28T08:03:18.019Z"
+  }
+]

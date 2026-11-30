@@ -1,8 +1,17 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
-const DIR = path.join(process.cwd(), 'data');
+
+// Vercel's code folder is read-only, so runtime data goes to the temp folder there (per instance, not permanent).
+const DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'data') : path.join(process.cwd(), 'data');
+// Real results shipped with the repo. Read when no runtime file exists yet, so a fresh deploy shows the real run.
+const SEED = path.join(process.cwd(), 'seed');
+
 export async function loadJson<T>(name: string, fallback: T): Promise<T> {
-  try { return JSON.parse(await readFile(path.join(DIR, name), 'utf8')) as T; } catch { return fallback; }
+  for (const dir of [DIR, SEED]) {
+    try { return JSON.parse(await readFile(path.join(dir, name), 'utf8')) as T; } catch { /* try next */ }
+  }
+  return fallback;
 }
 export async function saveJson(name: string, data: unknown) {
   await mkdir(DIR, { recursive: true });
