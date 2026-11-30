@@ -4,7 +4,8 @@ import type { Miner } from './types.ts';
 const NODE = process.env.TELEGRAPH_NODE ?? 'https://devnode.telegraphprotocol.com';
 const BACKEND = process.env.TELEGRAPH_BACKEND ?? 'https://backend.telegraphprotocol.com';
 export type Mode = 'mock' | 'apikey' | 'escrow';
-export const mode = (): Mode => ((process.env.PAYMENT_MODE as Mode) || 'mock');
+// An API key means real paid calls; with no key it stays in mock mode (fake answers, no spend).
+export const mode = (): Mode => ((process.env.PAYMENT_MODE as Mode) || (process.env.ANJOMAN_API_KEY ? 'apikey' : 'mock'));
 
 export type Raw = { ok: boolean; result?: unknown; costUsd: number; receiptHash?: string; durationMs: number; error?: string };
 
