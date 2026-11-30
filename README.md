@@ -156,6 +156,28 @@ Both new features are free and never pay a miner. Data is the public Open Prices
 
 Honest limits: **no ByteDance integration.** The brief also asks for ByteDance models to write listings, images and promotional content. Fat-Finger does not generate content. It covers the pricing intelligence and monitoring part only. Open Prices is crowd-sourced and uneven by country, so many products have prices in only one market.
 
+## MCP server
+
+`mcp/server.ts` is a stdio [MCP](https://modelcontextprotocol.io) server, so an agent (Claude Desktop, Claude Code and others) can use Fat-Finger directly.
+
+| Tool | Cost | What it does |
+|---|---|---|
+| `scan_prices` | free | Flag shelf prices far below the product's own history |
+| `market_report` | free | One product's prices per country and currency |
+| `catalogue_watch` | free | What is newly flagged, resolved or moved since the previous scan |
+| `list_decisions` | free | Verdicts so far, with reasons and cost |
+| `verify_candidate` | **paid** | Asks a miner quorum to confirm price and stock. **Refuses unless `confirm_spend` is true.** Capped by `MAX_SPEND_USD` (default 0.10). Checkout is always simulated |
+
+```bash
+npm run mcp      # starts the server on stdio; reads .env.local if present
+```
+
+```json
+{ "mcpServers": { "fat-finger": { "command": "npm", "args": ["run", "mcp", "--silent"], "cwd": "/path/to/fat-finger" } } }
+```
+
+Without an `ANJOMAN_API_KEY` it runs in `mock` mode: no payments, fake answers. The free tools never spend.
+
 ## Application
 
 | Page | Purpose |
@@ -232,6 +254,7 @@ For `escrow` mode, `AGENT_PRIVATE_KEY=0x... node scripts/fund-escrow.ts [usdc]` 
 ## Project layout
 
 ```
+mcp/            stdio MCP server (scan, markets, watch, verify)
 app/            Next.js App Router: pages and API routes
   feed/         swipe feed
   candidates/   scan and verify table
