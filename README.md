@@ -1,100 +1,250 @@
+<div align="center">
+
 # Fat-Finger
 
-**Catch pricing mistakes before they close.** Fat-Finger scans public shelf prices for entries that look like typos, then pays several Telegraph miners to verify price and stock before it decides. Every decision keeps its evidence and its cost.
+**Catch pricing mistakes before they close.**
 
-- **Event:** Telegraph Hackathon Season II
-- **Mission:** 15 Consumer Automation, Route 2
-- **Network:** Ethereum Sepolia testnet. Checkout is **simulated**; no real purchase is made.
+Fat-Finger flags shelf prices that look like typos, pays a quorum of independent Telegraph miners to confirm price and stock, and only then decides. Every verdict keeps its evidence, its receipts and its cost.
+
+![Network](https://img.shields.io/badge/Ethereum-Sepolia%20testnet-0000FF)
+![Framework](https://img.shields.io/badge/Next.js-App%20Router-111111)
+![Language](https://img.shields.io/badge/TypeScript-strict-363636)
+![Tests](https://img.shields.io/badge/tests-13%20passing-0F9D63)
+![Track](https://img.shields.io/badge/Telegraph%20Season%20II-Mission%2015%20Consumer%20Automation-0000FF)
+
+[Hackathon rules](https://hackathon.telegraphprotocol.com/rules) · [Mission issue #203](https://github.com/telegraphprotocol/bounties/issues/203) · [Anjoman](https://anjoman.ai)
+
+</div>
+
+---
+
+## Why Fat-Finger
+
+Deal alerts and checkout bots usually trust a single price source. When that price is a typo, or the item is not actually in stock, the agent acts on bad data.
+
+| Problem | Fat-Finger's answer |
+|---|---|
+| Is this price a real deal or a typo? | A free scan flags large drops against each product's own history. Only flagged items go further. |
+| Can one source be trusted? | A **quorum** of independent miners is asked for the price and the stock. Two must agree. |
+| What if miners disagree or cannot answer? | The verdict is `NEEDS_REVIEW`. The agent never buys on an unconfirmed item. |
+| How much did the check cost? | Every paid answer has a **receipt hash** and a cost in the ledger. Spend is capped before paying. |
+
+Checkout is **simulated**. Nothing is bought.
 
 ## How it works
 
-1. **Scan (free).** Compares fresh Open Prices records with each product's history and flags large drops.
-2. **Verify (paid).** For flagged items only, asks a quorum of ranked miners for live price and stock. Each answer carries a receipt.
-3. **Decide.** The quorum policy returns a verdict:
+### System overview
+
+```mermaid
+flowchart LR
+    subgraph Free["Free scan"]
+        OP["Open Prices<br/>public shelf prices"]
+        SC["scan.ts<br/>flag large drops vs history"]
+    end
+
+    subgraph App["Fat-Finger (Next.js)"]
+        VER["verify.ts<br/>ask price and stock quorum"]
+        DEC["decide.ts<br/>verdict rules"]
+        CAP["Spend caps<br/>per candidate and per run"]
+        STORE["store.ts<br/>candidates, decisions, ledger"]
+        UI["Feed, candidates,<br/>decisions, ledger"]
+    end
+
+    subgraph TG["Telegraph network (Sepolia)"]
+        NODE["Telegraph node<br/>ranked miners per intent"]
+        MP["Price miners<br/>LIVE_SHELF_PRICE_GENERAL"]
+        MS["Stock miners<br/>SKU_IN_STOCK_GENERAL"]
+    end
+
+    OP --> SC --> STORE
+    STORE --> VER
+    CAP --> VER
+    VER -->|"paid ask + receipt"| NODE
+    NODE --> MP
+    NODE --> MS
+    VER --> DEC --> STORE
+    STORE --> UI
+```
+
+### One verification, step by step
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant F as Fat-Finger
+    participant N as Telegraph node
+    participant M as Miners
+
+    U->>F: Verify candidate
+    F->>F: Check per-candidate cap
+    F->>N: List ranked miners for LIVE_SHELF_PRICE_GENERAL
+    N-->>F: Miners, skipping ones that cannot take our params
+    loop up to QUORUM_K miners
+        F->>M: Paid ask (product, store)
+        M-->>F: Price + receipt hash
+    end
+    F->>N: List ranked miners for SKU_IN_STOCK_GENERAL
+    loop up to QUORUM_K miners
+        F->>M: Paid ask (sku, retailer)
+        M-->>F: In stock or not + receipt hash
+    end
+    F->>F: Apply decision rules
+    F-->>U: Verdict, reasons, answers, cost
+```
+
+### How a verdict is reached
+
+```mermaid
+flowchart TD
+    A["Price and stock answers"] --> B{"At least 2 valid<br/>price answers?"}
+    B -- no --> R1["NEEDS_REVIEW<br/>too few answers"]
+    B -- yes --> C{"2 or more agree<br/>within tolerance?"}
+    C -- no --> R2["NEEDS_REVIEW<br/>miners disagree"]
+    C -- yes --> D{"Agreed price matches<br/>the low listing?"}
+    D -- no --> S1["SKIP<br/>low price not confirmed"]
+    D -- yes --> E{"Stock says<br/>unavailable?"}
+    E -- yes --> S2["SKIP<br/>out of stock"]
+    E -- no --> F{"At least one miner<br/>confirmed stock?"}
+    F -- no --> R3["NEEDS_REVIEW<br/>stock unknown"]
+    F -- yes --> OK["BUY_SIMULATED"]
+```
 
 | Verdict | Meaning |
 |---|---|
-| `BUY_SIMULATED` | Price and stock confirmed by at least two miners |
-| `NEEDS_REVIEW` | Miners disagree on price or stock |
-| `SKIP` | Too few valid answers, a hard error, or the price is not real |
+| `BUY_SIMULATED` | Price confirmed by at least two miners, and at least one confirmed stock |
+| `NEEDS_REVIEW` | Too few answers, miners disagree, or stock could not be confirmed |
+| `SKIP` | The low price was not confirmed, or stock says unavailable |
 
-4. **Record.** Each decision stores miner answers, receipt hashes, cost and reasons. The ledger reports cost per verified deal.
+## Evidence from real paid runs
 
-Spend is capped per candidate (`MAX_SPEND_USD`) and per day (`DAILY_LIMIT_USD`); the agent refuses before paying if a cap would be exceeded.
+Real calls on Sepolia testnet through the Anjoman API, not mock mode. Each answer cost 1 cent and has a receipt hash in the ledger.
+
+| Item | Result |
+|---|---|
+| Product | Target ice cream, listed at 5.19 against a usual 6.59 (-21%) |
+| Price check | Two miners (MetricWire Live Shelf Price, MetricWire Source-Linked Shelf) both returned **5.19** |
+| Stock check | **No miner confirmed stock.** The one store-aware miner could not find the barcode at the store |
+| Verdict | `NEEDS_REVIEW` (price confirmed, stock unconfirmed) |
+| Paid answers so far | 5, for **$0.05** in total |
+
+### What the network taught us
+
+- Most miners listed as compatible for these intents return `503 no_compatible_miner` for our parameters ("no declared field"). Fat-Finger now skips them, which is what made the price quorum work.
+- Most stock miners read barcode databases (Open Food Facts and similar), not live retail inventory. Expect `NEEDS_REVIEW` often. We report it honestly instead of guessing.
+- One stock miner wants a store **domain** (`target.com`), not a name. Fat-Finger maps common retailers to their domain for the stock query only.
 
 ## Application
 
 | Page | Purpose |
 |---|---|
-| `/` | Overview, live stats and pipeline |
-| `/candidates` | Run a scan, verify a candidate |
-| `/decisions` | Decisions with reasons and miner answers |
-| `/ledger` | Every paid answer and total cost |
+| `/` | Overview, live stats and how it works |
+| `/feed` | Full-screen swipe feed. One flagged price per card. Tap, or swipe right, to verify |
+| `/candidates` | Run a scan with your own settings and verify any candidate |
+| `/decisions` | One card per product: verdict, reason, price and stock checks, cost, earlier attempts |
+| `/ledger` | Every paid answer, its receipt hash, and total cost |
 
-## API
+## Quick start
 
-| Route | Method | Description |
-|---|---|---|
-| `/api/scan` | POST | Scan for candidates. Body: `{ size, minDiscountPct, maxCandidates }` |
-| `/api/verify` | POST | Verify one candidate. Body: `{ candidateId }` |
-| `/api/run` | POST | Scan, verify the top N and decide under a budget |
-| `/api/decisions` | GET | All decisions |
-| `/api/ledger` | GET | Cost ledger and cost per verified deal |
-| `/api/miner/sku-in-stock` | POST | Provider endpoint (miner track) |
-| `/api/health` | GET | Config check, no secrets |
-
-## Getting started
-
-Requires Node.js 20+.
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev            # http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
 
+It runs out of the box in `mock` mode, which makes no payments and returns fake answers (clearly not evidence). For real paid calls set `PAYMENT_MODE=apikey` and an `ANJOMAN_API_KEY`, or use `escrow` (see below).
+
+### Try it
+
 ```bash
-curl -X POST localhost:3000/api/scan -H 'content-type: application/json' -d '{"size":100,"minDiscountPct":50}'
-curl -X POST localhost:3000/api/verify -H 'content-type: application/json' -d '{"candidateId":"<id>"}'
+# 1. Free scan for typo-like drops (a lower minDiscountPct finds more)
+curl -X POST localhost:3000/api/scan -H 'content-type: application/json' \
+  -d '{"size":200,"minDiscountPct":12,"maxCandidates":3}'
+
+# 2. Paid verification of one candidate (capped at MAX_SPEND_USD)
+curl -X POST localhost:3000/api/verify -H 'content-type: application/json' \
+  -d '{"candidateId":"<id from the scan>"}'
+
+# 3. Inspect the results
 curl localhost:3000/api/decisions
+curl localhost:3000/api/ledger
 ```
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/scan` | Scan for candidates. Body: `{ size, minDiscountPct, maxCandidates }` |
+| POST | `/api/verify` | Verify one candidate. Body: `{ candidateId }` |
+| POST | `/api/run` | Scan, verify the top N, and decide, within a budget |
+| GET | `/api/candidates` | All scanned candidates |
+| GET | `/api/decisions` | All decisions |
+| GET | `/api/ledger` | Paid answers, receipts, total and cost per verified deal |
+| GET | `/api/health` | Mode and caps. No secrets |
+| POST | `/api/miner/sku-in-stock` | Provider endpoint: stock check for a public Shopify store |
 
 ## Configuration
 
 | Variable | Default | Description |
 |---|---|---|
-| `PAYMENT_MODE` | `mock` | `mock`, `escrow` or `apikey` |
+| `PAYMENT_MODE` | `mock` | `mock`, `apikey` or `escrow` |
 | `TELEGRAPH_NODE` | devnode URL | Telegraph node |
 | `ANJOMAN_API_KEY` | empty | Required for `apikey` mode |
-| `AGENT_PRIVATE_KEY` | empty | Throwaway testnet key for `escrow` mode |
-| `MAX_SPEND_USD` | `0.10` | Cap per candidate |
-| `DAILY_LIMIT_USD` | `2` | Daily cap |
+| `AGENT_PRIVATE_KEY` | empty | Throwaway testnet key, `escrow` mode only |
+| `MAX_SPEND_USD` | `0.10` | Cap per candidate. The agent refuses before paying past it |
+| `DAILY_LIMIT_USD` | `2` | Upper limit for the budget of one `/api/run` call |
 | `QUORUM_K` | `3` | Miners asked per question |
-| `TOL_BPS` | `100` | Price agreement tolerance (basis points) |
+| `TOL_BPS` | `100` | Price agreement tolerance in basis points |
+| `MINER_PREFER` | unset | Optional regex on miner names to try first |
 
-## Scripts
+The Anjoman API charges requests to an **escrow balance**, not your wallet. After claiming faucet USDC, deposit it into escrow in the Anjoman dashboard, or your calls stop with a $0.00 balance.
+
+For `escrow` mode, `AGENT_PRIVATE_KEY=0x... node scripts/fund-escrow.ts [usdc]` mints test USDC, approves it and deposits it. It needs a little Sepolia ETH for gas.
+
+## Project layout
+
+```
+app/            Next.js App Router: pages and API routes
+  feed/         swipe feed
+  candidates/   scan and verify table
+  decisions/    decisions, grouped by product
+  ledger/       paid answers and cost
+  api/          scan, verify, run, candidates, decisions, ledger, health, miner
+components/     UI components and illustrations
+lib/            scan, quorum, decide, verify, telegraph client, escrow rail, store
+scripts/        fund-escrow
+test/           unit tests (scan, quorum, decision, provider, escrow, spend cap)
+miner.yaml      provider manifest for the stock endpoint
+```
+
+## Development
 
 ```bash
-npm test      # unit tests (scan, quorum, decision, provider, escrow)
+npm test          # 13 unit tests, mock mode, no spend
 npm run lint
 npm run build
 ```
 
-## Project structure
+## Provider endpoint
 
-```
-app/            Next.js App Router: pages and API routes
-components/     UI components
-lib/            scan, quorum, decision, verification, escrow rail, Telegraph client
-scripts/        escrow funding script
-test/           unit tests
-miner.yaml      provider manifest
-```
+`/api/miner/sku-in-stock` is a Telegraph provider for `SKU_IN_STOCK_GENERAL`. It reads a Shopify store's public `/products.json`, validates the host, and rejects local and internal addresses. The manifest is in `miner.yaml`. It is **built but not yet registered**, because it needs a public deploy URL.
 
 ## Limitations
 
-- Testnet only; checkout is simulated.
-- Uses public, low-volume data. Respect each source's terms of service.
-- The API-key path is limited to 30 requests per minute.
+- Testnet only. Checkout is simulated.
+- Stock confirmation is the weak link: few miners read live retail inventory, so many results are `NEEDS_REVIEW`.
+- Small sample: five paid answers on one product so far.
+- `DAILY_LIMIT_USD` limits a single run's budget. It is not a rolling daily total across calls.
+- The scan uses public, low-volume data. Respect each source's terms.
+- The API-key path is rate limited to 30 requests per minute.
+- No authentication on the app's API routes. Run it locally or behind your own access control.
 
-See also `PLAN.md` and `ARCHITECTURE.md`.
+## Stack
+
+Next.js App Router, React, TypeScript, viem, the Telegraph and Anjoman APIs, Open Prices.
+
+---
+
+Built for the [Telegraph Hackathon Season II](https://hackathon.telegraphprotocol.com), Mission 15 (Consumer Automation), Route 2. See `PLAN.md` and `ARCHITECTURE.md` for design notes.
