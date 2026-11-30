@@ -9,7 +9,7 @@ Fat-Finger flags shelf prices that look like typos, pays a quorum of independent
 ![Network](https://img.shields.io/badge/Ethereum-Sepolia%20testnet-0000FF)
 ![Framework](https://img.shields.io/badge/Next.js-App%20Router-111111)
 ![Language](https://img.shields.io/badge/TypeScript-strict-363636)
-![Tests](https://img.shields.io/badge/tests-13%20passing-0F9D63)
+![Tests](https://img.shields.io/badge/tests-15%20passing-0F9D63)
 ![Track](https://img.shields.io/badge/Telegraph%20Season%20II-Mission%2015%20Consumer%20Automation-0000FF)
 
 [Demo video](https://youtu.be/fJFj97xkECA) · [Hackathon rules](https://hackathon.telegraphprotocol.com/rules) · [Mission issue #203](https://github.com/telegraphprotocol/bounties/issues/203) · [Anjoman](https://anjoman.ai)
@@ -142,11 +142,26 @@ Real calls on Sepolia testnet through the Anjoman API, not mock mode. Each answe
 - Most stock miners read barcode databases (Open Food Facts and similar), not live retail inventory. Expect `NEEDS_REVIEW` often. We report it honestly instead of guessing.
 - One stock miner wants a store **domain** (`target.com`), not a name. Fat-Finger maps common retailers to their domain for the stock query only.
 
+## Use cases covered
+
+Fat-Finger is built for **Mission 15, Consumer Automation (#203)**. It also covers part of Season II commercial use case **#35, International Merchant & Product Intelligence** (ByteDance):
+
+| What #35 asks for | What Fat-Finger does |
+|---|---|
+| Investigate competitor pricing across countries and marketplaces | `/markets` shows one product's shelf prices per country and currency: count, stores, low, median, high, spread and cheapest store. Currencies are never converted |
+| Continuously monitor changes affecting an existing catalogue | `POST /api/watch` re-scans and reports what is newly flagged, no longer flagged, or moved in price since the previous scan |
+| Check commercial claims | A flagged price can still be sent to the paid miner quorum, with receipts, before anything acts on it |
+
+Both new features are free and never pay a miner. Data is the public Open Prices dataset.
+
+Honest limits: **no ByteDance integration.** The brief also asks for ByteDance models to write listings, images and promotional content. Fat-Finger does not generate content. It covers the pricing intelligence and monitoring part only. Open Prices is crowd-sourced and uneven by country, so many products have prices in only one market.
+
 ## Application
 
 | Page | Purpose |
 |---|---|
 | `/` | Overview, live stats and how it works |
+| `/markets` | Compare one product's prices per country, and re-scan a catalogue to see what changed |
 | `/feed` | Full-screen swipe feed. One flagged price per card. Tap, or swipe right, to verify |
 | `/candidates` | Run a scan with your own settings and verify any candidate |
 | `/decisions` | One card per product: verdict, reason, price and stock checks, cost, earlier attempts |
@@ -187,6 +202,9 @@ curl localhost:3000/api/ledger
 | POST | `/api/scan` | Scan for candidates. Body: `{ size, minDiscountPct, maxCandidates }` |
 | POST | `/api/verify` | Verify one candidate. Body: `{ candidateId }` |
 | POST | `/api/run` | Scan, verify the top N, and decide, within a budget |
+| GET | `/api/catalog?code=<barcode>` | Free. One product's prices per country and currency |
+| POST | `/api/watch` | Free. Re-scan and report what changed since the previous watch run |
+| GET | `/api/watch` | Latest watch result |
 | GET | `/api/candidates` | All scanned candidates |
 | GET | `/api/decisions` | All decisions |
 | GET | `/api/ledger` | Paid answers, receipts, total and cost per verified deal |
@@ -231,7 +249,7 @@ miner.yaml      provider manifest for the stock endpoint
 ## Development
 
 ```bash
-npm test          # 13 unit tests, mock mode, no spend
+npm test          # 15 unit tests, mock mode, no spend
 npm run lint
 npm run build
 ```
