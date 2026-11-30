@@ -80,6 +80,15 @@ export default function Overview() {
       </section>
 
       <section className="section">
+        <div className="head"><span className="eyebrow">For merchants</span><h1>Watch a catalogue across markets</h1><p>Season II commercial use case #35. Free, and it never pays a miner.</p></div>
+        <Reveal><div className="steps">
+          <div className="step"><div className="n">01</div><h3>Compare markets</h3><p>See one product&apos;s shelf prices per country: low, median, high, spread and the cheapest store. Currencies are never converted.</p></div>
+          <div className="step"><div className="n">02</div><h3>Watch for changes</h3><p>Re-scan and see what is newly flagged, no longer flagged, or moved in price since the last scan.</p></div>
+          <div className="step"><div className="n">03</div><h3>Verify before acting</h3><p>Send a flagged price to the paid miner quorum, with receipts, before anything acts on it.</p></div>
+        </div><p className="sub" style={{ marginTop: 16 }}>Pricing intelligence only. No listing or image generation, and no ByteDance integration yet.</p><Link href="/markets" className="btn" style={{ marginTop: 16 }}>Open markets <Icon name="arrow" size={16} /></Link></Reveal>
+      </section>
+
+      <section className="section">
         <div className="head"><span className="eyebrow">FAQ</span><h1>Honest answers</h1></div>
         <Reveal><div className="faq">
           <div><b>Is anything really bought?</b><p>No. Checkout is simulated. Only the miner calls cost (testnet) money.</p></div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mark } from "@/components/svg";
 
-const LINKS = [{ href: "/", label: "Overview" }, { href: "/feed", label: "Feed" }, { href: "/candidates", label: "Candidates" }, { href: "/decisions", label: "Decisions" }, { href: "/ledger", label: "Ledger" }];
+const LINKS = [{ href: "/", label: "Overview" }, { href: "/feed", label: "Feed" }, { href: "/candidates", label: "Candidates" }, { href: "/markets", label: "Markets" }, { href: "/decisions", label: "Decisions" }, { href: "/ledger", label: "Ledger" }];
 
 export function Band() {
   const p = usePathname();
