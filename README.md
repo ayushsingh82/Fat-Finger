@@ -12,9 +12,17 @@ Fat-Finger flags shelf prices that look like typos, pays a quorum of independent
 ![Tests](https://img.shields.io/badge/tests-13%20passing-0F9D63)
 ![Track](https://img.shields.io/badge/Telegraph%20Season%20II-Mission%2015%20Consumer%20Automation-0000FF)
 
-[Hackathon rules](https://hackathon.telegraphprotocol.com/rules) · [Mission issue #203](https://github.com/telegraphprotocol/bounties/issues/203) · [Anjoman](https://anjoman.ai)
+[Demo video](https://youtu.be/fJFj97xkECA) · [Hackathon rules](https://hackathon.telegraphprotocol.com/rules) · [Mission issue #203](https://github.com/telegraphprotocol/bounties/issues/203) · [Anjoman](https://anjoman.ai)
 
 </div>
+
+---
+
+## Demo video
+
+[![Fat-Finger demo video](https://img.youtube.com/vi/fJFj97xkECA/hqdefault.jpg)](https://youtu.be/fJFj97xkECA)
+
+Watch on YouTube: https://youtu.be/fJFj97xkECA
 
 ---
 
@@ -189,7 +197,7 @@ curl localhost:3000/api/ledger
 
 | Variable | Default | Description |
 |---|---|---|
-| `PAYMENT_MODE` | `mock` | `mock`, `apikey` or `escrow` |
+| `PAYMENT_MODE` | auto | `mock`, `apikey` or `escrow`. If unset: `apikey` when `ANJOMAN_API_KEY` is set, otherwise `mock` |
 | `TELEGRAPH_NODE` | devnode URL | Telegraph node |
 | `ANJOMAN_API_KEY` | empty | Required for `apikey` mode |
 | `AGENT_PRIVATE_KEY` | empty | Throwaway testnet key, `escrow` mode only |
@@ -216,6 +224,7 @@ components/     UI components and illustrations
 lib/            scan, quorum, decide, verify, telegraph client, escrow rail, store
 scripts/        fund-escrow
 test/           unit tests (scan, quorum, decision, provider, escrow, spend cap)
+seed/           real decisions, candidates and ledger shipped with the repo
 miner.yaml      provider manifest for the stock endpoint
 ```
 
@@ -230,6 +239,14 @@ npm run build
 ## Provider endpoint
 
 `/api/miner/sku-in-stock` is a Telegraph provider for `SKU_IN_STOCK_GENERAL`. It reads a Shopify store's public `/products.json`, validates the host, and rejects local and internal addresses. The manifest is in `miner.yaml`. It is **built but not yet registered**, because it needs a public deploy URL.
+
+## Deploying
+
+Import the repo on Vercel. The only variable needed for real paid calls is `ANJOMAN_API_KEY`. Caps and defaults are set in code.
+
+- **Mode:** With the key set, the app makes real paid calls. Without it, it runs in `mock` mode.
+- **Storage:** Vercel's code folder is read-only, so runtime results are written to the temp folder, per instance and not permanent. A copy of the real results in `seed/` is shown until new ones are written.
+- **Spend:** The API routes have no login. Anyone with the link can trigger paid calls, so keep the escrow balance small.
 
 ## Limitations
 
