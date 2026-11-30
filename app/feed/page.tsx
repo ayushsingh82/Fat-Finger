@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { post } from "@/components/use-api";
 import { Mark } from "@/components/svg";
-import { PixelBackground } from "@/components/pixel-background";
 import type { Candidate, Decision } from "@/lib/types";
 
 const VERDICT = {
@@ -22,7 +21,7 @@ export default function Feed() {
 
   const scan = useCallback(async () => {
     setErr(null); setCands(null);
-    const r = await post<{ candidates: Candidate[] }>("/api/scan", { size: 100, minDiscountPct: 25, maxCandidates: 12 });
+    const r = await post<{ candidates: Candidate[] }>("/api/scan", { size: 100, minDiscountPct: 15, maxCandidates: 12 });
     if (!r.ok) { setErr(r.data.error ?? "scan failed"); setCands([]); } else setCands(r.data.candidates);
   }, []);
   useEffect(() => { void scan(); }, [scan]);
@@ -62,8 +61,7 @@ export default function Feed() {
         const res = results[c.id];
         return (
           <section key={c.id} className="reel" {...swipe(c.id)}>
-            <PixelBackground dark />
-            <header className="reel-top">
+                        <header className="reel-top">
               <Link href="/" style={{ display: "flex", alignItems: "center", gap: 8 }}><Mark size={20} />Fat-Finger</Link>
               <Link href="/decisions">Decisions →</Link>
               <span>Sepolia testnet</span>
