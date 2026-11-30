@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useApi } from "@/components/use-api";
 import { Donut, Icon } from "@/components/svg";
-import { PixelBackground } from "@/components/pixel-background";
 import { Reveal } from "@/components/reveal";
 import type { Decision } from "@/lib/types";
 
@@ -20,7 +19,7 @@ export default function Overview() {
   ];
   return (
     <main className="page">
-      <div className="hero-wrap"><PixelBackground /><section className="hero">
+      <div className="hero-wrap"><section className="hero">
         <div>
           <span className="eyebrow">Telegraph Season II / Consumer Automation</span>
           <h1>Catch the <em>typo</em> price. Prove it&apos;s real.</h1>
